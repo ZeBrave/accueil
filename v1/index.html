@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZeBrave — Mes Réseaux</title>
+    
+    <style>
+        :root {
+            --bg-void: #050508;
+            --bg-panel: #0d0d11;
+            --bg-panel-2: #121216;
+            --border-soft: #1e1e24;
+            --accent-blue: #311bff;
+            --accent-purple: #7b2cbf;
+            --text-main: #ffffff;
+            --text-muted: #b5bac1;
+            --mono: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            --sans: 'Segoe UI', Tahoma, sans-serif;
+            --serif: 'Georgia', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: var(--sans);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(49, 27, 255, 0.15) 0%, transparent 70%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .intro-section {
+            position: relative;
+            height: 100vh;
+            /* recalculée en JS pour inclure l'ouverture + le défilement interne */
+        }
+
+        .sticky-container {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .laptop-wrapper {
+            position: relative;
+            width: min(92vw, 1300px, 132vh);
+            aspect-ratio: 16 / 10;
+            transform-style: preserve-3d;
+            transform: rotateX(20deg) translateY(60px);
+            transition: transform 0.1s linear;
+        }
+
+        /* Ombre au sol pour ancrer le laptop dans la scène */
+        .laptop-wrapper::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -60px;
+            width: 85%;
+            height: 40px;
+            transform: translateX(-50%) rotateX(90deg);
+            background: radial-gradient(ellipse at center, rgba(49, 27, 255, 0.35) 0%, rgba(0, 0, 0, 0) 72%);
+            filter: blur(4px);
+            pointer-events: none;
+        }
+
+        .laptop-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-panel);
+            border: min(1.2vw, 12px) solid var(--border-soft);
+            border-bottom-width: min(1.8vw, 18px);
+            border-radius: 20px 20px 0 0;
+            transform-origin: bottom center;
+            transform: rotateX(-90deg);
+            transition: transform 0.1s linear;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .laptop-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(120px, 18%);
+            height: 14px;
+            background-color: var(--border-soft);
+            border-radius: 0 0 8px 8px;
+            z-index: 20;
+        }
+
+        /* Webcam dans l'encoche */
+        .laptop-screen::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #3a3aa0, #050508 70%);
+            box-shadow: 0 0 3px rgba(80, 100, 255, 0.5);
+            z-index: 21;
+        }
+
+        /* Reflet de verre sur l'écran */
+        .screen-glare {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 18%, rgba(255, 255, 255, 0) 35%);
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* ============ CONTENU À L'INTÉRIEUR DE L'ÉCRAN ============ */
+
+        .screen-viewport {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-void);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .browser-chrome {
+            flex-shrink: 0;
+            background: #07070a;
+            border-bottom: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 8px 14px;
+            z-index: 5;
+        }
+
+        .traffic-dots {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .traffic-dots span {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: block;
+        }
+
+        .traffic-dots span:nth-child(1) {
+            background: #ff5f57;
+        }
+
+        .traffic-dots span:nth-child(2) {
+            background: #febc2e;
+        }
+
+        .traffic-dots span:nth-child(3) {
+            background: #28c840;
+        }
+
+        .browser-tabs {
+            display: flex;
+            gap: 4px;
+            font-family: var(--mono);
+            font-size: clamp(9px, 1.2vw, 12px);
+            color: var(--text-muted);
+            overflow-x: auto;
+        }
+
+        .browser-tabs button {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 6px 6px 0 0;
+            white-space: nowrap;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .browser-tabs button:hover {
+            color: var(--text-main);
+        }
+
+        .browser-tabs button.active {
+            color: var(--text-main);
+            background: var(--bg-panel-2);
+            box-shadow: inset 0 2px 0 var(--accent-purple);
+        }
+
+        .app-scroll {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .app-track {
+            will-change: transform;
+        }
+
+        .app-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(16px, 4vw, 48px);
+        }
+
+        .app-panel.center {
+            align-items: center;
+            text-align: center;
+        }
+
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: clamp(9px, 1.1vw, 13px);
+            color: var(--accent-purple);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        h1.logo-title {
+            margin: 14px 0;
+            font-size: clamp(1.8rem, 5vw, 4rem);
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-family: var(--serif);
+            background: linear-gradient(90deg, var(--accent-blue), #ffffff);
+            background-size: 300% 300%;
+            animation: gradientMove 2s ease infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(81, 96, 224, 0.8));
+        }
+
+        .app-panel.center p {
+            color: var(--text-muted);
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-size: clamp(0.8rem, 1.3vw, 1rem);
+        }
+
+        .app-panel h3 {
+            font-family: var(--mono);
+            font-size: clamp(11px, 1.3vw, 14px);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 0 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-panel h3::before {
+            content: '>';
+            color: var(--accent-purple);
+        }
+
+        .skills-groups {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: clamp(10px, 2vw, 20px);
+        }
+
+        .skills-group {
+            background: var(--bg-panel-2);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: clamp(12px, 2vw, 18px);
+        }
+
+        .skills-group h4 {
+            margin: 0 0 12px;
+            font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+        }
+
+        .skill-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .skill-pill {
+            font-family: var(--mono);
+            font-size: clamp(9px, 1.1vw, 11px);
+            background: rgba(123, 44, 191, 0.12);
+            border: 1px solid rgba(123, 44, 191, 0.35);
+            color: #d9c8ff;
+            padding: 4px 9px;
+            border-radius: 999px;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: clamp(10px, 2vw, 18px);
+        }
+
+        .project-card {
+            background: var(--bg-panel-2);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: clamp(12px, 2vw, 18px);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-card h4 {
+            margin: 0;
+            font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+        }
+
+        .project-card p {
+            margin: 0;
+            font-size: clamp(0.7rem, 1.1vw, 0.85rem);
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .project-tags span {
+            font-family: var(--mono);
+            font-size: clamp(8px, 1vw, 10px);
+            color: var(--text-muted);
+            border: 1px solid var(--border-soft);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .project-card a.project-link {
+            font-family: var(--mono);
+            font-size: clamp(0.7rem, 1.1vw, 0.8rem);
+            color: var(--accent-purple);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .discord-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+            color: var(--text-main);
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            padding: 10px 20px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(49, 27, 255, 0.35);
+            margin-top: 10px;
+        }
+
+        .app-footer-note {
+            margin-top: 18px;
+            font-size: clamp(0.65rem, 1vw, 0.75rem);
+            color: var(--text-muted);
+        }
+
+        .app-footer-note a {
+            color: var(--accent-purple);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* ============ CLAVIER / BASE ============ */
+
+        .laptop-keyboard-base {
+            position: absolute;
+            top: 100%;
+            left: -2%;
+            width: 104%;
+            height: clamp(110px, 24vw, 260px);
+            background: linear-gradient(180deg, var(--border-soft) 0%, var(--bg-panel) 100%);
+            border-radius: 0 0 24px 24px;
+            transform-origin: top center;
+            transform: rotateX(78deg);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.9);
+            padding: clamp(8px, 1.8vw, 15px) clamp(14px, 3vw, 30px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(6px, 1.4vw, 12px);
+        }
+
+        /* Liseré métallique en haut de la base, façon tranche d'aluminium */
+        .laptop-keyboard-base::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 4%;
+            width: 92%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+        }
+
+        .keyboard-grid {
+            width: 92%;
+            height: clamp(56px, 11vw, 120px);
+            background-color: var(--bg-panel-2);
+            border-radius: 8px;
+            padding: clamp(4px, 0.8vw, 8px);
+            display: grid;
+            grid-template-rows: repeat(4, 1fr);
+            gap: clamp(2px, 0.6vw, 5px);
+            box-shadow: 0 0 15px rgba(123, 44, 191, 0.25), inset 0 2px 5px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(123, 44, 191, 0.3);
+        }
+
+        .key-row {
+            display: flex;
+            gap: clamp(2px, 0.5vw, 4px);
+            width: 100%;
+        }
+
+        .key {
+            background: linear-gradient(180deg, #2a2a34 0%, #1c1c23 100%);
+            border-radius: 3px;
+            flex: 1;
+            box-shadow: 0 2px 0 #0a0a0d;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .key.space {
+            flex: 6;
+        }
+
+        .trackpad {
+            width: clamp(90px, 18vw, 180px);
+            height: clamp(40px, 8vw, 80px);
+            background: #181820;
+            border: 1px solid #2a2a35;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #888;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translate(-50%, 0);
+            }
+
+            50% {
+                transform: translate(-50%, -8px);
+            }
+        }
+
+        /* ============ MOUVEMENT RÉDUIT : écran ouvert, défilement natif dans l'écran ============ */
+
+        body.reduced-motion .scroll-hint {
+            display: none;
+        }
+
+        body.reduced-motion .app-scroll {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.reduced-motion .app-track {
+            transform: none !important;
+        }
+
+        /* ============ AJUSTEMENTS MOBILE ============ */
+
+        @media (max-width: 700px) {
+            .sticky-container {
+                perspective: 700px;
+                /* moins de profondeur pour éviter les déformations sur petit écran */
+            }
+
+            .laptop-wrapper {
+                width: min(94vw, 132vh);
+                transform: rotateX(14deg) translateY(30px);
+            }
+
+            .laptop-wrapper::after {
+                bottom: -30px;
+                height: 22px;
+            }
+
+            .browser-tabs {
+                gap: 2px;
+            }
+
+            .browser-tabs button {
+                padding: 4px 7px;
+            }
+
+            .scroll-hint {
+                font-size: 10px;
+                bottom: 12px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .browser-tabs button:nth-child(1) {
+                display: none;
+                /* "accueil.js" cède la place aux autres onglets sur très petit écran, la home reste accessible en scrollant tout en haut */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="intro-section" id="introSection">
+
+        <div class="scroll-hint" id="scrollHint">Fais défiler vers le bas pour ouvrir</div>
+
+        <div class="sticky-container">
+            <div class="laptop-wrapper" id="laptopWrapper">
+
+                <div class="laptop-screen" id="laptopScreen">
+                    <div class="screen-viewport">
+
+                        <div class="browser-chrome">
+                            <div class="traffic-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <nav class="browser-tabs" id="browserTabs">
+                                <button data-target="panel-accueil" class="active">accueil.js</button>
+                                <button data-target="panel-competences">competences.js</button>
+                                <button data-target="panel-projets">projets.js</button>
+                                <button data-target="panel-contact">contact.js</button>
+                            </nav>
+                        </div>
+
+                        <div class="app-scroll" id="appScroll">
+                            <div class="app-track" id="appTrack">
+
+                                <div class="app-panel center" id="panel-accueil">
+                                    <img src="./pp discord.png" alt="Logo ZeBrave"
+                                        style="width: min(110px, 16vw); height: min(110px, 16vw); border-radius: 50%; box-shadow: 0 0 25px rgba(49, 27, 255, 0.4);">
+                                    <h1 class="logo-title">ZeBrave</h1>
+                                    <p class="eyebrow">// à propos</p>
+                                    <p>
+                                        Remplace ce texte par 2-3 phrases sur qui tu es et ce que tu fais :
+                                        ton domaine (dev, création, gaming...), ton style, et ce que tu cherches.
+                                    </p>
+                                </div>
+
+                                <div class="app-panel" id="panel-competences">
+                                    <h3>Compétences</h3>
+                                    <div class="skills-groups">
+                                        <div class="skills-group">
+                                            <h4>Front-end</h4>
+                                            <div class="skill-pills">
+                                                <span class="skill-pill">HTML</span>
+                                                <span class="skill-pill">CSS</span>
+                                                <span class="skill-pill">JavaScript</span>
+                                            </div>
+                                        </div>
+                                        <div class="skills-group">
+                                            <h4>Back-end</h4>
+                                            <div class="skill-pills">
+                                                <span class="skill-pill">À compléter</span>
+                                            </div>
+                                        </div>
+                                        <div class="skills-group">
+                                            <h4>Outils</h4>
+                                            <div class="skill-pills">
+                                                <span class="skill-pill">Git</span>
+                                                <span class="skill-pill">À compléter</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-panel" id="panel-projets">
+                                    <h3>Projets</h3>
+                                    <div class="projects-grid">
+                                        <div class="project-card">
+                                            <h4>Nom du projet 1</h4>
+                                            <p>Courte description : ce que fait le projet et ton rôle dedans.</p>
+                                            <div class="project-tags"><span>Tag1</span><span>Tag2</span></div>
+                                            <a class="project-link" href="#" target="_blank" rel="noopener">Voir le
+                                                projet →</a>
+                                        </div>
+                                        <div class="project-card">
+                                            <h4>Nom du projet 2</h4>
+                                            <p>Courte description : ce que fait le projet et ton rôle dedans.</p>
+                                            <div class="project-tags"><span>Tag1</span><span>Tag2</span></div>
+                                            <a class="project-link" href="#" target="_blank" rel="noopener">Voir le
+                                                projet →</a>
+                                        </div>
+                                        <div class="project-card">
+                                            <h4>Nom du projet 3</h4>
+                                            <p>Courte description : ce que fait le projet et ton rôle dedans.</p>
+                                            <div class="project-tags"><span>Tag1</span><span>Tag2</span></div>
+                                            <a class="project-link" href="#" target="_blank" rel="noopener">Voir le
+                                                projet →</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="app-panel center" id="panel-contact">
+                                    <h3 style="justify-content:center;">Contact</h3>
+                                    <p>Retrouve-moi ici :</p>
+                                    <a class="discord-btn" href="https://discord.gg/zuW97duzEB" target="_blank"
+                                        rel="noopener">
+                                        Rejoindre le Discord
+                                    </a>
+                                    <p class="app-footer-note">© 2026 Tous droits réservés par
+                                        <a href="https://discord.gg/zuW97duzEB" target="_blank"
+                                            rel="noopener">ZeBrave</a>
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="screen-glare"></div>
+                    </div>
+                </div>
+
+                <div class="laptop-keyboard-base">
+                    <div class="keyboard-grid">
+                        <div class="key-row">
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                        </div>
+                        <div class="key-row">
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                        </div>
+                        <div class="key-row">
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                        </div>
+                        <div class="key-row">
+                            <div class="key"></div>
+                            <div class="key"></div>
+                            <div class="key space"></div>
+                            <div class="key"></div>
+                            <div class="key"></div>
+                        </div>
+                    </div>
+                    <div class="trackpad"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const introSection = document.getElementById('introSection');
+        const laptopScreen = document.getElementById('laptopScreen');
+        const laptopWrapper = document.getElementById('laptopWrapper');
+        const scrollHint = document.getElementById('scrollHint');
+        const appScroll = document.getElementById('appScroll');
+        const appTrack = document.getElementById('appTrack');
+        const tabs = Array.from(document.querySelectorAll('.browser-tabs button'));
+        const panels = Array.from(appTrack.children);
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let openDistance = 0;
+        let contentScrollDistance = 0;
+        let pinDuration = 0;
+        let ticking = false;
+        let tiltStart = 20;
+        let translateStart = 60;
+
+        function measure() {
+            const isCompact = window.matchMedia('(max-width: 700px)').matches;
+            tiltStart = isCompact ? 14 : 20;
+            translateStart = isCompact ? 30 : 60;
+
+            openDistance = window.innerHeight * 1.1;
+
+            const viewportHeight = appScroll.clientHeight;
+            const trackHeight = appTrack.scrollHeight;
+            contentScrollDistance = Math.max(0, trackHeight - viewportHeight);
+
+            pinDuration = openDistance + contentScrollDistance;
+            introSection.style.height = (window.innerHeight + pinDuration) + 'px';
+        }
+
+        function panelOffset(panel) {
+            return panel.offsetTop;
+        }
+
+        function updateOpening() {
+            const rect = introSection.getBoundingClientRect();
+            const scrolled = Math.min(pinDuration, Math.max(0, -rect.top));
+
+            const openProgress = openDistance > 0 ? Math.min(1, scrolled / openDistance) : 1;
+            const rotateX = -90 + (openProgress * 90);
+            laptopScreen.style.transform = `rotateX(${rotateX}deg)`;
+
+            const wrapperRotateX = tiltStart - (openProgress * (tiltStart - 5));
+            const wrapperTranslateY = translateStart - (openProgress * (translateStart - 20));
+            laptopWrapper.style.transform = `rotateX(${wrapperRotateX}deg) translateY(${wrapperTranslateY}px)`;
+
+            scrollHint.style.opacity = openProgress > 0.05 ? '0' : '1';
+
+            const contentProgress = contentScrollDistance > 0
+                ? Math.min(1, Math.max(0, (scrolled - openDistance) / contentScrollDistance))
+                : 1;
+            const translateY = contentProgress * contentScrollDistance;
+            appTrack.style.transform = `translateY(-${translateY}px)`;
+
+            let activePanel = panels[0];
+            for (const panel of panels) {
+                if (panelOffset(panel) <= translateY + 4) {
+                    activePanel = panel;
+                }
+            }
+            tabs.forEach((tab) => {
+                tab.classList.toggle('active', tab.dataset.target === activePanel.id);
+            });
+
+            ticking = false;
+        }
+
+        function onScroll() {
+            if (!ticking) {
+                requestAnimationFrame(updateOpening);
+                ticking = true;
+            }
+        }
+
+        function goToPanel(panelId) {
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            const introTop = introSection.offsetTop;
+            const target = introTop + openDistance + Math.min(contentScrollDistance, panelOffset(panel));
+            window.scrollTo({ top: target, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+
+        if (prefersReducedMotion) {
+            document.body.classList.add('reduced-motion');
+            introSection.style.height = '100vh';
+            laptopScreen.style.transform = 'rotateX(0deg)';
+            laptopWrapper.style.transform = 'rotateX(5deg) translateY(20px)';
+            scrollHint.style.display = 'none';
+
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const panel = document.getElementById(tab.dataset.target);
+                    if (panel) panel.scrollIntoView({ behavior: 'auto', block: 'start' });
+                });
+            });
+        } else {
+            measure();
+            updateOpening();
+            window.addEventListener('scroll', onScroll, { passive: true });
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    measure();
+                    updateOpening();
+                }, 150);
+            });
+
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => goToPanel(tab.dataset.target));
+            });
+        }
+    </script>
+
+</body>
+
+</html>
