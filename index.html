@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Choisis et vote pour ta version préférée du portfolio de ZeBrave.">
+<title>ZeBrave - Accueil</title>
+<link rel="icon" type="image/png" href="./v1/pp%20discord.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0f9;--surface:#fff;--ink:#12142b;--muted:#5b6080;--line:#d9dcef;
+  --a:#4f46ff;--b:#e5402d;--on:#fff;--shadow:0 24px 60px -28px #2a2f8a55;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--body:'Instrument Sans','Segoe UI',system-ui,sans-serif;
+  color-scheme:light}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0e1020;--surface:#171a30;--ink:#eef0ff;--muted:#a3a8cc;--line:#2a2e4d;
+  --a:#8a83ff;--b:#ff7a68;--on:#12142b;--shadow:0 24px 60px -28px #000;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(60rem 30rem at 85% -10%,color-mix(in srgb,var(--a) 16%,transparent),transparent),var(--bg);color:var(--ink);font:17px/1.6 var(--body);min-height:100vh}
+a,button{font:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:12px}
+
+.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  margin:14px auto 0;max-width:1180px;width:calc(100% - 28px);padding:10px 12px 10px 22px;border:1px solid var(--line);border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px)}
+.brand{font:800 20px var(--display);letter-spacing:-.02em}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));margin-left:6px}
+#auth{display:flex;align-items:center;gap:10px;font-weight:500;font-size:15px}
+#auth img{width:34px;height:34px;border-radius:50%}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.btn.primary{background:var(--c,var(--a));border-color:var(--c,var(--a));color:var(--on)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08);border-color:var(--c,var(--a))}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.small{padding:8px 16px;font-size:14px}
+
+main{max-width:1180px;margin:0 auto;padding:clamp(40px,8vw,90px) 20px 80px}
+h1{font:800 clamp(2.6rem,7vw,5.4rem)/.98 var(--display);letter-spacing:-.035em;margin:0 0 22px;max-width:13ch;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.lead{max-width:60ch;color:var(--muted);font-size:19px;margin:0 0 34px}
+#notice{min-height:26px;margin:0 0 18px;font-weight:500;color:var(--a)}
+#notice.err{color:var(--b)}
+
+.live{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px 24px;margin-bottom:28px;box-shadow:var(--shadow)}
+.live h2{font:600 15px var(--body);color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;gap:10px}
+#split{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)}
+#split i{display:block;height:100%;width:50%;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+#split .a{background:var(--a)}#split .b{background:var(--b)}
+.legend{display:flex;justify-content:space-between;margin-top:10px;font-weight:600}
+.legend .la{color:var(--a)}.legend .lb{color:var(--b)}
+
+.duel{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:28px;position:relative}
+.opt{--c:var(--a);background:var(--surface);border:1.5px solid var(--line);border-radius:28px;padding:16px 16px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px;transition:border-color .2s,transform .2s}
+.opt[data-v=v2]{--c:var(--b)}
+.opt:hover{transform:translateY(-4px)}
+.opt.mine{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent),var(--shadow)}
+.win{display:block;border-radius:18px;overflow:hidden;border:1px solid var(--line);text-decoration:none;color:inherit}
+.chrome{display:flex;align-items:center;gap:6px;padding:9px 12px;background:color-mix(in srgb,var(--ink) 6%,var(--surface));font-size:12px;color:var(--muted)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chrome span{margin-left:8px;padding:2px 12px;border-radius:999px;background:var(--surface)}
+.shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:#050706}
+.shot iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none}
+.info{padding:0 12px;display:flex;flex-direction:column;gap:14px}
+.info h3{font:800 30px/1.1 var(--display);letter-spacing:-.02em;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pct{font:800 30px var(--display);color:var(--c)}
+.info p{margin:0;color:var(--muted)}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:999px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.score{color:var(--muted);font-size:15px}
+.score b{color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.foot{text-align:center;color:var(--muted);font-size:14px;padding:0 20px 36px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Navigation principale">
+  <div class="brand">ZeBrave<i></i></div>
+  <div id="auth"></div>
+</nav>
+
+<main>
+  <h1>Quel portfolio te plaît le plus&nbsp;?</h1>
+  <p class="lead">Bienvenue sur mon portfolio ! Je suis un développeur passionné par la création de jeux et d’outils numériques. Visite les deux versions, puis vote pour ta préférée avec ton compte Discord. Tu peux changer ton vote à tout moment.</p>
+  <div id="notice" role="status" aria-live="polite"></div>
+
+  <section class="live" aria-label="Résultats en direct">
+    <h2><span>Résultats en direct</span><span id="total">0 vote</span></h2>
+    <div id="split"><i class="a"></i><i class="b"></i></div>
+    <div class="legend"><span class="la">Version 1 · <span id="la">0 %</span></span><span class="lb">Version 2 · <span id="lb">0 %</span></span></div>
+  </section>
+
+  <section class="duel">
+    <article class="opt" data-v="v1">
+      <a class="win" href="./v1/" aria-label="Ouvrir la version 1">
+        <div class="chrome"><i></i><i></i><i></i><span>v1</span></div>
+        <div class="shot"><iframe src="./v1/" loading="lazy" title="Aperçu de la version 1" tabindex="-1"></iframe></div>
+      </a>
+      <div class="info">
+        <h3>Version 1 <span class="pct">0 %</span></h3>
+        <p>La première version de mon portfolio.</p>
+        <div class="bar"><i></i></div>
+        <div class="score"><b class="n">0</b> vote(s)</div>
+        <div class="actions">
+          <a class="btn" href="./v1/">Visiter le site</a>
+          <button class="btn primary vote" type="button">Voter</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt" data-v="v2">
+      <a class="win" href="./v2/" aria-label="Ouvrir la version 2">
+        <div class="chrome"><i></i><i></i><i></i><span>v2</span></div>
+        <div class="shot"><iframe src="./v2/" loading="lazy" title="Aperçu de la version 2" tabindex="-1"></iframe></div>
+      </a>
+      <div class="info">
+        <h3>Version 2 <span class="pct">0 %</span></h3>
+        <p>La version rétro avec la borne d’arcade en 3D.</p>
+        <div class="bar"><i></i></div>
+        <div class="score"><b class="n">0</b> vote(s)</div>
+        <div class="actions">
+          <a class="btn" href="./v2/">Visiter le site</a>
+          <button class="btn primary vote" type="button">Voter</button>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="foot">© 2026 ZeBrave. Tous droits réservés.</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+let st = { user: null, counts: { v1: 0, v2: 0 }, mine: null, off: false };
+
+async function api(path, opt) {
+  const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opt));
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || r.status); e.status = r.status; throw e; }
+  return data;
+}
+
+function notice(msg, err) { const n = $('#notice'); n.textContent = msg || ''; n.className = err ? 'err' : ''; }
+
+function render() {
+  const a = $('#auth'); a.textContent = '';
+  if (!st.off) {
+    if (st.user) {
+      const img = new Image(); img.alt = ''; img.src = st.user.avatar;
+      const name = document.createElement('span'); name.textContent = st.user.name;
+      const out = document.createElement('a'); out.className = 'btn small'; out.href = '/auth/logout'; out.textContent = 'Se déconnecter';
+      a.append(img, name, out);
+    } else {
+      const l = document.createElement('a'); l.className = 'btn primary small'; l.href = '/auth/login'; l.textContent = 'Se connecter avec Discord';
+      a.append(l);
+    }
+  }
+  const total = st.counts.v1 + st.counts.v2;
+  const p1 = total ? Math.round(st.counts.v1 / total * 100) : 0, p2 = total ? 100 - p1 : 0;
+  $('#split .a').style.width = (total ? p1 : 50) + '%';
+  $('#split .b').style.width = (total ? p2 : 50) + '%';
+  $('#la').textContent = p1 + ' %'; $('#lb').textContent = p2 + ' %';
+  $('#total').textContent = total + (total > 1 ? ' votes' : ' vote');
+  document.querySelectorAll('.opt').forEach(el => {
+    const v = el.dataset.v, c = st.counts[v] || 0, pct = v === 'v1' ? p1 : p2;
+    $('.n', el).textContent = c;
+    $('.pct', el).textContent = pct + ' %';
+    $('.bar i', el).style.width = pct + '%';
+    el.classList.toggle('mine', st.mine === v);
+    const b = $('.vote', el);
+    b.textContent = st.mine === v ? 'Ton vote ✓' : 'Voter';
+    b.disabled = st.off || !st.user || st.mine === v;
+    b.title = st.off ? 'Serveur de vote hors ligne' : (!st.user ? 'Connecte-toi avec Discord pour voter' : '');
+  });
+}
+
+async function refresh() {
+  try {
+    const [me, v] = await Promise.all([api('/api/me'), api('/api/votes')]);
+    st = { user: me.user, counts: v.counts, mine: v.mine, off: false };
+    if (!st.user) notice('Connecte-toi avec Discord pour voter. Tu peux déjà visiter les deux versions.');
+  } catch (e) {
+    st.off = true;
+    notice('Serveur de vote hors ligne. Lance « node server.js » puis ouvre http://localhost:3000. Les liens de visite fonctionnent quand même.', true);
+  }
+  render();
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.vote'); if (!b) return;
+  const choice = b.closest('.opt').dataset.v;
+  b.disabled = true;
+  try {
+    const r = await api('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choice }) });
+    st.counts = r.counts; st.mine = r.mine;
+    notice('Vote enregistré pour la version ' + choice.slice(1) + '. Merci !');
+  } catch (err) {
+    notice(err.status === 401 ? 'Connecte-toi avec Discord pour voter.' : 'Impossible d’enregistrer le vote, réessaie.', true);
+  }
+  render();
+});
+
+function fit() { document.querySelectorAll('.shot').forEach(s => { s.firstElementChild.style.transform = 'scale(' + s.clientWidth / 1280 + ')'; }); }
+addEventListener('resize', fit); fit();
+
+if (new URLSearchParams(location.search).get('error')) notice('La connexion Discord a échoué ou a été annulée.', true);
+refresh();
+</script>
+</body>
+</html>
